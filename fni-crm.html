@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INF · Federation CRM</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+
+  :root {
+    --terra: #1C2B3A;
+    --sand: #E8D5B0;
+    --green: #2D6A4F;
+    --green-light: #52A677;
+    --sun: #C4793A;
+    --sky: #7BA3B8;
+    --bg: #F0F4F8;
+    --white: #FDFCFA;
+    --grey: #7A8A99;
+    --border: #D1DCE5;
+    --shadow: rgba(28,43,58,0.08);
+    --red: #C0392B;
+    --amber: #E67E22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--terra);
+    min-height: 100vh;
+    display: flex;
+    font-size: 14px;
+  }
+
+  aside {
+    width: 250px;
+    min-width: 250px;
+    background: var(--terra);
+    color: #c8d8e8;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .logo { padding: 26px 22px 18px; border-bottom: 1px solid rgba(200,216,232,0.12); }
+  .logo-badge { display: inline-block; background: var(--green); color: white; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .logo-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: white; line-height: 1.1; }
+  .logo-sub { font-size: 11px; color: #c8d8e8; opacity: 0.5; margin-top: 3px; letter-spacing: 0.5px; }
+
+  nav { padding: 14px 0; flex: 1; }
+  .nav-section { padding: 10px 22px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #c8d8e8; opacity: 0.35; font-weight: 600; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 22px; cursor: pointer; font-size: 13.5px; color: #c8d8e8; opacity: 0.65; transition: all 0.14s; border-left: 3px solid transparent; user-select: none; }
+  .nav-item:hover { opacity: 0.9; background: rgba(200,216,232,0.07); }
+  .nav-item.active { opacity: 1; background: rgba(200,216,232,0.1); border-left-color: var(--sun); color: white; font-weight: 500; }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--sun); color: white; border-radius: 20px; font-size: 10px; padding: 1px 7px; font-weight: 600; }
+  .nav-badge-red { background: var(--red); }
+
+  .sidebar-footer { padding: 18px 22px; border-top: 1px solid rgba(200,216,232,0.12); font-size: 11px; color: #c8d8e8; opacity: 0.4; line-height: 1.6; }
+
+  main { margin-left: 250px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--border); padding: 14px 30px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-title { font-family: 'DM Serif Display', serif; font-size: 19px; color: var(--terra); }
+  .header-count { font-size: 12px; color: var(--grey); background: var(--bg); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn { padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.14s; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { background: #235a40; }
+  .btn-secondary { background: transparent; color: var(--terra); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--bg); }
+  .btn-sun { background: var(--sun); color: white; }
+  .btn-sun:hover { background: #a8642f; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .content { padding: 24px 30px; flex: 1; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--grey); margin-bottom: 7px; font-weight: 600; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--terra); line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--grey); margin-top: 5px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+  .dot-green { background: #27ae60; }
+  .dot-red { background: var(--red); }
+
+  .toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; flex-wrap: wrap; }
+  .search-box { flex: 1; min-width: 200px; position: relative; }
+  .search-box input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border); border-radius: 7px; background: var(--white); font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--terra); outline: none; }
+  .search-box input:focus { border-color: var(--green-light); box-shadow: 0 0 0 3px rgba(82,166,119,0.1); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--grey); font-size: 13px; }
+  select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--white); font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--terra); outline: none; cursor: pointer; }
+  select:focus { border-color: var(--green-light); }
+
+  .table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: #f7f9fb; padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--grey); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f5f8fa; }
+  td { padding: 11px 14px; font-size: 13px; vertical-align: middle; }
+
+  .fed-name { font-weight: 500; color: var(--terra); }
+  .fed-region { font-size: 11px; color: var(--grey); margin-top: 1px; }
+
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .tag-member { background: #e0f2e9; color: #1b6b3a; }
+  .tag-correspondent { background: #e8f0fe; color: #1967d2; }
+  .tag-active { background: #e0f2e9; color: #1b6b3a; }
+  .tag-pending { background: #fff3cd; color: #7d5a00; }
+  .tag-inactive { background: #fde8e8; color: #9b2335; }
+  .tag-proposal { background: #e8f0fe; color: #1967d2; }
+  .tag-activity { background: #fce8d5; color: #9c4221; }
+  .tag-noresponse { background: #fde8e8; color: #9b2335; }
+
+  .prio-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .p-high { background: var(--red); }
+  .p-med { background: var(--amber); }
+  .p-low { background: #27ae60; }
+
+  .continent-row td { background: #f0f4f8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); padding: 7px 14px; cursor: default; }
+  .continent-row:hover { background: transparent !important; }
+  .continent-row:hover td { background: #f0f4f8 !important; }
+
+  /* DETAIL OVERLAY */
+  .detail-overlay { display: none; position: fixed; top: 0; left: 250px; right: 0; bottom: 0; background: rgba(28,43,58,0.35); z-index: 200; backdrop-filter: blur(2px); }
+  .detail-overlay.open { display: flex; justify-content: flex-end; }
+  .detail-panel { width: 500px; background: var(--white); height: 100%; overflow-y: auto; box-shadow: -6px 0 30px rgba(28,43,58,0.18); animation: slideIn 0.2s ease; }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .detail-header { padding: 22px 22px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--white); z-index: 10; }
+  .detail-flag { font-size: 28px; margin-bottom: 8px; }
+  .detail-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--terra); line-height: 1.2; }
+  .detail-meta { font-size: 12px; color: var(--grey); margin-top: 4px; }
+  .detail-tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .detail-body { padding: 20px 22px; }
+  .detail-section { margin-bottom: 22px; }
+  .detail-section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); margin-bottom: 10px; font-weight: 700; }
+
+  .info-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .info-label { color: var(--grey); min-width: 80px; }
+  .info-value { color: var(--terra); font-weight: 500; }
+
+  .contact-card { background: var(--bg); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+  .contact-name { font-weight: 600; font-size: 13px; }
+  .contact-role { font-size: 11px; color: var(--grey); margin-top: 1px; }
+  .contact-email { font-size: 12px; color: var(--green); margin-top: 4px; }
+
+  .message-list { display: flex; flex-direction: column; gap: 8px; }
+  .msg-item { padding: 10px 13px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+  .msg-out { background: var(--green); color: white; margin-left: 24px; border-bottom-right-radius: 3px; }
+  .msg-in { background: var(--bg); color: var(--terra); margin-right: 24px; border-bottom-left-radius: 3px; }
+  .msg-time { font-size: 10px; opacity: 0.6; margin-top: 4px; }
+  .msg-compose { margin-top: 14px; display: flex; gap: 8px; }
+  .msg-compose textarea { flex: 1; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; height: 65px; outline: none; color: var(--terra); }
+  .msg-compose textarea:focus { border-color: var(--green-light); }
+
+  .timeline-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-icon { width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .ti-green { background: #e0f2e9; }
+  .ti-sky { background: #deedf7; }
+  .timeline-text { font-size: 13px; color: var(--terra); line-height: 1.4; }
+  .timeline-date { font-size: 11px; color: var(--grey); margin-top: 2px; }
+
+  /* ACTIVITIES */
+  .act-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .act-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer; transition: box-shadow 0.14s, transform 0.14s; }
+  .act-card:hover { box-shadow: 0 4px 18px var(--shadow); transform: translateY(-1px); }
+  .act-card-fed { font-size: 11px; color: var(--grey); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+  .act-card-title { font-weight: 600; font-size: 14px; margin-bottom: 5px; color: var(--terra); }
+  .act-card-date { font-size: 12px; color: var(--sun); margin-bottom: 10px; font-weight: 500; }
+  .act-card-desc { font-size: 12px; color: var(--grey); line-height: 1.5; }
+  .act-card-footer { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* KANBAN */
+  .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  .kanban-col { background: #f0f4f8; border-radius: 10px; padding: 14px; }
+  .kanban-col-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--grey); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .kanban-count { background: var(--terra); color: #c8d8e8; border-radius: 20px; padding: 1px 8px; font-size: 10px; }
+  .kanban-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 13px; margin-bottom: 9px; cursor: pointer; transition: box-shadow 0.13s; }
+  .kanban-card:hover { box-shadow: 0 3px 12px var(--shadow); }
+  .kanban-card-fed { font-size: 11px; color: var(--grey); margin-bottom: 5px; }
+  .kanban-card-title { font-size: 13px; font-weight: 500; color: var(--terra); line-height: 1.4; }
+  .kanban-card-date { font-size: 11px; color: var(--grey); margin-top: 8px; }
+
+  /* BROADCAST */
+  .broadcast-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+  .broadcast-form { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+  .broadcast-sidebar { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--grey); margin-bottom: 6px; }
+  .form-input { width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--terra); background: var(--white); outline: none; }
+  .form-input:focus { border-color: var(--green-light); box-shadow: 0 0 0 3px rgba(82,166,119,0.1); }
+  textarea.form-input { height: 130px; resize: vertical; }
+
+  .fed-checkbox-list { max-height: 420px; overflow-y: auto; }
+  .fed-cb-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: background 0.1s; border: 1px solid transparent; }
+  .fed-cb-item:hover { background: var(--bg); }
+  .fed-cb-item.selected { background: #e0f2e9; border-color: #b0d9c2; color: #1b6b3a; font-weight: 500; }
+  .fed-cb-flag { font-size: 13px; }
+  .fed-cb-name { flex: 1; line-height: 1.3; }
+  .fed-cb-check { font-size: 11px; color: var(--green); display: none; }
+  .fed-cb-item.selected .fed-cb-check { display: block; }
+  .select-all-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+
+  .toast { position: fixed; bottom: 28px; right: 28px; background: var(--terra); color: white; padding: 12px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transform: translateY(8px); transition: all 0.25s; pointer-events: none; max-width: 320px; box-shadow: 0 4px 20px rgba(28,43,58,0.3); }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--grey); padding: 2px; line-height: 1; }
+  .close-btn:hover { color: var(--terra); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">
+    <div class="logo-badge">INF · FNI</div>
+    <div class="logo-title">Federation<br>Management</div>
+    <div class="logo-sub">Coordination CRM</div>
+  </div>
+  <nav>
+    <div class="nav-section">Directory</div>
+    <div class="nav-item active" onclick="showPanel('federations',this)">
+      <span class="nav-icon">🌍</span> Federations
+      <span class="nav-badge" id="totalBadge">50</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('communication',this)">
+      <span class="nav-icon">✉️</span> Communications
+      <span class="nav-badge nav-badge-red">6</span>
+    </div>
+    <div class="nav-section">Programme</div>
+    <div class="nav-item" onclick="showPanel('activities',this)">
+      <span class="nav-icon">📅</span> Activities
+    </div>
+    <div class="nav-item" onclick="showPanel('proposals',this)">
+      <span class="nav-icon">💡</span> Proposals
+    </div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" onclick="showPanel('broadcast',this)">
+      <span class="nav-icon">📣</span> Broadcast
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    International Naturist Federation<br>INF-FNI Coordination Panel
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div class="header-left">
+      <div class="header-title" id="headerTitle">Member Federations</div>
+      <div class="header-count" id="headerCount">50 organisations</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm">Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Add federation — feature coming soon')">+ Add Federation</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- FEDERATIONS -->
+    <div class="panel active" id="panel-federations">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total organisations</div>
+          <div class="stat-value">50</div>
+          <div class="stat-sub">42 full · 8 correspondents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Countries represented</div>
+          <div class="stat-value">48</div>
+          <div class="stat-sub">Across 6 continents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active this quarter</div>
+          <div class="stat-value">43</div>
+          <div class="stat-sub"><span class="dot dot-green"></span>86% response rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Need follow-up</div>
+          <div class="stat-value">4</div>
+          <div class="stat-sub"><span class="dot dot-red"></span>No contact 30+ days</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search federation, country, region..." oninput="filterTable()">
+        </div>
+        <select id="filterType" onchange="filterTable()">
+          <option value="">All types</option>
+          <option value="Federation">Full Member</option>
+          <option value="Correspondant">Correspondent</option>
+        </select>
+        <select id="filterContinent" onchange="filterTable()">
+          <option value="">All regions</option>
+          <option value="Europe">Europe</option>
+          <option value="Americas">Americas</option>
+          <option value="Asia-Pacific">Asia-Pacific</option>
+          <option value="Africa">Africa</option>
+          <option value="Middle East">Middle East</option>
+        </select>
+        <select id="filterStatus" onchange="filterTable()">
+          <option value="">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Pending">Pending</option>
+          <option value="No response">No response</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Federation / Organisation</th>
+              <th>Country · Region</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Last contact</th>
+              <th>Priority</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="fedTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMMUNICATIONS -->
+    <div class="panel" id="panel-communication">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Messages sent</div><div class="stat-value">187</div><div class="stat-sub">Last 30 days</div></div>
+        <div class="stat-card"><div class="stat-label">Replies received</div><div class="stat-value">118</div><div class="stat-sub">63% response rate</div></div>
+        <div class="stat-card"><div class="stat-label">No reply +30 days</div><div class="stat-value">4</div><div class="stat-sub"><span class="dot dot-red"></span>Require follow-up</div></div>
+        <div class="stat-card"><div class="stat-label">Broadcasts sent</div><div class="stat-value">5</div><div class="stat-sub">This quarter</div></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Search conversations..."></div>
+        <select><option>All federations</option></select>
+        <button class="btn btn-secondary btn-sm">No reply only</button>
+        <button class="btn btn-sun btn-sm" onclick="showPanel('broadcast',document.querySelectorAll('.nav-item')[4])">New broadcast</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Federation</th><th>Last message</th><th>Date</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="openDetail('au')"><td><div class="fed-name">🇦🇺 Australian Naturist Federation</div><div class="fed-region">Australia</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">Confirmed attendance for the annual assembly...</td><td style="font-size:12px;white-space:nowrap">Today 09:12</td><td><span class="tag tag-active">Replied</span></td><td><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openDetail('au')">Open</button></td></tr>
+            <tr onclick="openDetail('fr')"><td><div class="fed-name">🇫🇷 French Naturist Federation</div><div class="fed-region">France</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">Proposal for joint European programme 2027...</td><td style="font-size:12px;white-space:nowrap">Yesterday</td><td><span class="tag tag-proposal">Proposal received</span></td><td><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openDetail('fr')">Open</button></td></tr>
+            <tr><td><div class="fed-name">🇩🇪 Deutscher Verband für FKK</div><div class="fed-region">Germany</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">Re: summer programme coordination 2026</td><td style="font-size:12px;white-space:nowrap">07/04</td><td><span class="tag tag-pending">Awaiting reply</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+            <tr><td><div class="fed-name">🇧🇷 Federação Brasileira de Naturismo</div><div class="fed-region">Brazil</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">Request for support on social media strategy</td><td style="font-size:12px;white-space:nowrap">05/04</td><td><span class="tag tag-active">Replied</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+            <tr><td><div class="fed-name">🇲🇾 Nature Wellness Society</div><div class="fed-region">Malaysia</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">Last contact: Congress invitation March</td><td style="font-size:12px;white-space:nowrap">10/03</td><td><span class="tag tag-noresponse">No response</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+            <tr><td><div class="fed-name">🇨🇲 Club Naturiste du Cameroun</div><div class="fed-region">Cameroon</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">No reply since January circular</td><td style="font-size:12px;white-space:nowrap">15/01</td><td><span class="tag tag-noresponse">No response</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+            <tr><td><div class="fed-name">🇨🇩 Association des Naturistes Congolais</div><div class="fed-region">DR Congo</div></td><td style="max-width:250px;color:var(--grey);font-size:13px">No reply since February circular</td><td style="font-size:12px;white-space:nowrap">10/02</td><td><span class="tag tag-noresponse">No response</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ACTIVITIES -->
+    <div class="panel" id="panel-activities">
+      <div class="toolbar">
+        <div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Search activities..."></div>
+        <select><option>All federations</option></select>
+        <select><option>All types</option><option>Hike</option><option>Retreat</option><option>Social</option><option>Festival</option><option>Congress</option></select>
+        <button class="btn btn-sun btn-sm">+ Submit activity</button>
+      </div>
+      <div class="act-grid">
+        <div class="act-card"><div class="act-card-fed">🇦🇺 Australian Naturist Federation</div><div class="act-card-title">National Gathering 2027</div><div class="act-card-date">📅 January 15–20, 2027</div><div class="act-card-desc">Annual national naturist gathering. Open to all ANF member clubs. Registration from August 2026.</div><div class="act-card-footer"><span class="tag tag-activity">Congress</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted on INF channels ✓')">Promote</button></div></div>
+        <div class="act-card"><div class="act-card-fed">🇫🇷 French Naturist Federation</div><div class="act-card-title">Naturisme en Fête – Provence</div><div class="act-card-date">📅 July 3–6, 2026</div><div class="act-card-desc">Four-day naturist festival in the Luberon. Workshops, hiking, yoga and community activities.</div><div class="act-card-footer"><span class="tag tag-activity">Festival</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted ✓')">Promote</button></div></div>
+        <div class="act-card"><div class="act-card-fed">🇩🇪 DVF Germany</div><div class="act-card-title">Sommerfest Bavaria</div><div class="act-card-date">📅 July 25–27, 2026</div><div class="act-card-desc">Annual summer gathering at Starnberg Lake. Music, workshops and European federation meetup.</div><div class="act-card-footer"><span class="tag tag-activity">Festival</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted ✓')">Promote</button></div></div>
+        <div class="act-card"><div class="act-card-fed">🇳🇱 NFN Open & Bloot</div><div class="act-card-title">Dutch Open Days 2026</div><div class="act-card-date">📅 May 16–17, 2026</div><div class="act-card-desc">Introduction days for new naturists. Multiple locations across the Netherlands.</div><div class="act-card-footer"><span class="tag tag-activity">Social</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted ✓')">Promote</button></div></div>
+        <div class="act-card"><div class="act-card-fed">🇧🇪 Belgian Naturist Federation</div><div class="act-card-title">BNF Annual Assembly</div><div class="act-card-date">📅 June 14, 2026</div><div class="act-card-desc">Annual general assembly. Open to INF member federations wishing to observe.</div><div class="act-card-footer"><span class="tag tag-proposal">Assembly</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted ✓')">Promote</button></div></div>
+        <div class="act-card"><div class="act-card-fed">🇳🇴 Norsk Naturistforbund</div><div class="act-card-title">Nordic Naturist Week</div><div class="act-card-date">📅 August 8–15, 2026</div><div class="act-card-desc">Week-long hiking and coastal programme in Western Norway. International participants welcome.</div><div class="act-card-footer"><span class="tag tag-activity">Retreat</span><button class="btn btn-secondary btn-sm" onclick="showToast('Activity promoted ✓')">Promote</button></div></div>
+      </div>
+    </div>
+
+    <!-- PROPOSALS -->
+    <div class="panel" id="panel-proposals">
+      <div class="toolbar">
+        <div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Search proposals..."></div>
+        <select><option>All federations</option></select>
+        <button class="btn btn-primary btn-sm">+ New proposal</button>
+      </div>
+      <div class="kanban">
+        <div class="kanban-col">
+          <div class="kanban-col-title">New <span class="kanban-count">3</span></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇫🇷 French Naturist Federation</div><div class="kanban-card-title">Joint European programme 2027 – coordination and logistics</div><div class="kanban-card-date">📅 Received 09/04 · <span class="tag tag-noresponse" style="font-size:10px">High priority</span></div></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇧🇷 Federação Brasileira</div><div class="kanban-card-title">INF support for social media strategy – South America cluster</div><div class="kanban-card-date">📅 Received 06/04</div></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇨🇴 Federation of Naturism Colombia</div><div class="kanban-card-title">Exchange programme for federation delegates</div><div class="kanban-card-date">📅 Received 03/04</div></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-title">Under review <span class="kanban-count">2</span></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇩🇪 DVF Germany</div><div class="kanban-card-title">Shared digital directory for all INF member federations</div><div class="kanban-card-date">📅 In review since 28/03 · <span class="tag tag-noresponse" style="font-size:10px">High priority</span></div></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇳🇱 NFN Open & Bloot</div><div class="kanban-card-title">Joint communication protocol for new member outreach</div><div class="kanban-card-date">📅 In review since 25/03</div></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-title">Approved <span class="kanban-count">2</span></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇬🇧 British Naturism</div><div class="kanban-card-title">Monthly coordination newsletter – INF internal circular</div><div class="kanban-card-date">📅 Approved 20/03 · <span class="tag tag-active" style="font-size:10px">Active</span></div></div>
+          <div class="kanban-card"><div class="kanban-card-fed">🇨🇿 Czech-Moravian NF</div><div class="kanban-card-title">Best practice guide for naturist hiking in protected areas</div><div class="kanban-card-date">📅 Approved 15/03 · <span class="tag tag-active" style="font-size:10px">Active</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div class="panel" id="panel-broadcast">
+      <div class="broadcast-wrap">
+        <div class="broadcast-form">
+          <h2 style="font-family:'DM Serif Display',serif;font-size:21px;margin-bottom:18px;color:var(--terra)">Send broadcast message</h2>
+          <div class="form-group"><label class="form-label">Subject</label><input type="text" class="form-input" placeholder="e.g. INF April Circular – Annual Congress Update"></div>
+          <div class="form-group">
+            <label class="form-label">Message type</label>
+            <select class="form-input" style="height:auto"><option>Information circular</option><option>Request for response</option><option>Congress / assembly invitation</option><option>Promote member activity</option><option>Urgent coordination</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" placeholder="Write your message to the selected federations..."></textarea></div>
+          <div class="form-group"><label class="form-label">Attachment link (optional)</label><input type="text" class="form-input" placeholder="Paste document URL..."></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="sendBroadcast()">Send to selected</button>
+            <button class="btn btn-secondary">Preview</button>
+          </div>
+          <div id="broadcastSummary" style="margin-top:10px;font-size:12px;color:var(--grey)"></div>
+        </div>
+        <div class="broadcast-sidebar">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--terra)">Select recipients</div>
+          <div class="select-all-bar">
+            <button class="btn btn-secondary btn-sm" onclick="selectAllBroadcast()">All (50)</button>
+            <button class="btn btn-secondary btn-sm" onclick="selectByType('Federation')">Full members</button>
+            <button class="btn btn-secondary btn-sm" onclick="deselectAllBroadcast()">Clear</button>
+          </div>
+          <div class="fed-checkbox-list" id="broadcastList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetailCheck(event)">
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="detail-flag" id="detailFlag"></div>
+          <div class="detail-title" id="detailTitle">—</div>
+          <div class="detail-meta" id="detailMeta">—</div>
+        </div>
+        <button class="close-btn" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="detail-tags" id="detailTags"></div>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const federations = [
+  // EUROPE
+  {id:'at',flag:'🇦🇹',name:'Austrian Naturist Federation',country:'Austria',region:'Upper Austria',type:'Federation',continent:'Europe',status:'Active',contact:'office@anf.at',lastContact:'03/04',priority:'low'},
+  {id:'be',flag:'🇧🇪',name:'Belgian Naturist Federation',country:'Belgium',region:'Flanders',type:'Federation',continent:'Europe',status:'Active',contact:'info@fbn.be',lastContact:'05/04',priority:'low'},
+  {id:'bg',flag:'🇧🇬',name:'Union of Naturists in Bulgaria',country:'Bulgaria',region:'Burgas',type:'Federation',continent:'Europe',status:'Pending',contact:'unb@naturisti.bg',lastContact:'20/03',priority:'med'},
+  {id:'hr',flag:'🇭🇷',name:'Društvo naturista Hrvatske',country:'Croatia',region:'Zagreb',type:'Federation',continent:'Europe',status:'Active',contact:'dnh@naturisti.hr',lastContact:'28/03',priority:'low'},
+  {id:'cz',flag:'🇨🇿',name:'Czech-Moravian Naturist Federation',country:'Czechia',region:'Central Bohemia',type:'Federation',continent:'Europe',status:'Active',contact:'cmsnf@naturism.cz',lastContact:'02/04',priority:'low'},
+  {id:'dk',flag:'🇩🇰',name:'Dansk Naturist Union (DNU)',country:'Denmark',region:'Midtjylland',type:'Federation',continent:'Europe',status:'Active',contact:'dnu@naturist.dk',lastContact:'06/04',priority:'low'},
+  {id:'fi',flag:'🇫🇮',name:'Finnish Naturist Federation',country:'Finland',region:'Turku',type:'Federation',continent:'Europe',status:'Active',contact:'fnf@naturisti.fi',lastContact:'03/04',priority:'low'},
+  {id:'fr',flag:'🇫🇷',name:'French Naturist Federation',country:'France',region:'Île-de-France',type:'Federation',continent:'Europe',status:'Active',contact:'ffn@naturisme.fr',lastContact:'Yesterday',priority:'high'},
+  {id:'de',flag:'🇩🇪',name:'Deutscher Verband für Freikörperkultur',country:'Germany',region:'Lower Saxony',type:'Federation',continent:'Europe',status:'Pending',contact:'info@dfkk.de',lastContact:'07/04',priority:'high'},
+  {id:'hu',flag:'🇭🇺',name:'Federation of Naturists in Hungary',country:'Hungary',region:'Budapest',type:'Federation',continent:'Europe',status:'Active',contact:'mtn@naturista.hu',lastContact:'01/04',priority:'low'},
+  {id:'ie',flag:'🇮🇪',name:'Irish Naturist Association',country:'Ireland',region:'Dublin',type:'Federation',continent:'Europe',status:'Active',contact:'ina@naturist.ie',lastContact:'29/03',priority:'low'},
+  {id:'it',flag:'🇮🇹',name:'Federazione Naturista Italiana',country:'Italy',region:'Lombardy',type:'Federation',continent:'Europe',status:'Active',contact:'fni@naturismo.it',lastContact:'04/04',priority:'low'},
+  {id:'lu',flag:'🇱🇺',name:'Luxembourgish Naturist Federation',country:'Luxembourg',region:'Boevange-sur-Attert',type:'Federation',continent:'Europe',status:'Active',contact:'lnf@naturisme.lu',lastContact:'02/04',priority:'low'},
+  {id:'mt',flag:'🇲🇹',name:'Maltese Naturist Association',country:'Malta',region:'Malta',type:'Correspondant',continent:'Europe',status:'Pending',contact:'—',lastContact:'18/03',priority:'med'},
+  {id:'nl',flag:'🇳🇱',name:'NFN Open & Bloot',country:'Netherlands',region:'Amersfoort',type:'Federation',continent:'Europe',status:'Active',contact:'info@nfn.nl',lastContact:'Today',priority:'low'},
+  {id:'nl2',flag:'🌐',name:'Internacia Naturista Org. Esperantista',country:'Netherlands',region:'Zuid-Holland',type:'Correspondant',continent:'Europe',status:'Active',contact:'—',lastContact:'10/03',priority:'low'},
+  {id:'no',flag:'🇳🇴',name:'Norsk Naturistforbund',country:'Norway',region:'Oslo',type:'Federation',continent:'Europe',status:'Active',contact:'post@naturistforbund.no',lastContact:'06/04',priority:'low'},
+  {id:'pl',flag:'🇵🇱',name:'Naturist Federation Poland',country:'Poland',region:'Silesian Voivodeship',type:'Federation',continent:'Europe',status:'Active',contact:'nfp@naturyzm.pl',lastContact:'03/04',priority:'low'},
+  {id:'pt',flag:'🇵🇹',name:'Federação Portuguesa de Naturismo',country:'Portugal',region:'Lisbon',type:'Federation',continent:'Europe',status:'Active',contact:'fpn@naturismo.pt',lastContact:'04/04',priority:'low'},
+  {id:'ro',flag:'🇷🇴',name:'Asociația RONATURISM',country:'Romania',region:'Cluj County',type:'Federation',continent:'Europe',status:'Active',contact:'ronaturism@gmail.com',lastContact:'28/03',priority:'low'},
+  {id:'ru',flag:'🇷🇺',name:'Travelling Naturist Club NATURWAY',country:'Russia',region:'Moscow',type:'Federation',continent:'Europe',status:'Pending',contact:'naturway@mail.ru',lastContact:'01/03',priority:'high'},
+  {id:'rs',flag:'🇷🇸',name:'Naturist Organisation of Serbia',country:'Serbia',region:'Belgrade',type:'Federation',continent:'Europe',status:'Active',contact:'nos@naturizam.rs',lastContact:'02/04',priority:'low'},
+  {id:'sk',flag:'🇸🇰',name:'Association of Slovak Naturists',country:'Slovakia',region:'Trnava',type:'Federation',continent:'Europe',status:'Active',contact:'asn@naturizmus.sk',lastContact:'30/03',priority:'low'},
+  {id:'si',flag:'🇸🇮',name:'Zveza Drustev Naturistov Slovenije',country:'Slovenia',region:'Ljubljana',type:'Federation',continent:'Europe',status:'Active',contact:'zdns@naturizem.si',lastContact:'01/04',priority:'low'},
+  {id:'es',flag:'🇪🇸',name:'Federación Española de Naturismo',country:'Spain',region:'Madrid',type:'Federation',continent:'Europe',status:'Active',contact:'fen@naturismo.es',lastContact:'Today',priority:'low'},
+  {id:'se',flag:'🇸🇪',name:'Sveriges Naturistförbund',country:'Sweden',region:'Skåne County',type:'Federation',continent:'Europe',status:'Active',contact:'kansli@naturistforbundet.se',lastContact:'05/04',priority:'low'},
+  {id:'ch',flag:'🇨🇭',name:'Union Naturiste Suisse',country:'Switzerland',region:'Canton of Bern',type:'Federation',continent:'Europe',status:'Active',contact:'uns@naturiste.ch',lastContact:'04/04',priority:'low'},
+  {id:'gb',flag:'🇬🇧',name:'British Naturism',country:'United Kingdom',region:'Northamptonshire',type:'Federation',continent:'Europe',status:'Active',contact:'headoffice@bn.org.uk',lastContact:'Today',priority:'low'},
+  // AMERICAS
+  {id:'br',flag:'🇧🇷',name:'Federação Brasileira de Naturismo',country:'Brazil',region:'São Paulo',type:'Federation',continent:'Americas',status:'Active',contact:'fbn@naturismo.br',lastContact:'06/04',priority:'med'},
+  {id:'ca',flag:'🇨🇦',name:'Union of Quebec & Canadian Naturist Feds',country:'Canada',region:'Ontario',type:'Federation',continent:'Americas',status:'Active',contact:'info@fqn.qc.ca',lastContact:'04/04',priority:'low'},
+  {id:'cl',flag:'🇨🇱',name:'Chile Naturist Federation',country:'Chile',region:'Valparaíso',type:'Correspondant',continent:'Americas',status:'Pending',contact:'—',lastContact:'15/03',priority:'med'},
+  {id:'co',flag:'🇨🇴',name:'Federation of Naturism & Nudism Colombia',country:'Colombia',region:'Santander',type:'Federation',continent:'Americas',status:'Active',contact:'fnn@naturismo.co',lastContact:'07/04',priority:'med'},
+  {id:'cr',flag:'🇨🇷',name:'Costa Rica Naturist Association',country:'Costa Rica',region:'San José',type:'Federation',continent:'Americas',status:'Active',contact:'info@naturistas.cr',lastContact:'01/04',priority:'low'},
+  {id:'mx',flag:'🇲🇽',name:'Federacion Nudista de México AC',country:'Mexico',region:'Mexico City',type:'Federation',continent:'Americas',status:'Active',contact:'fnm@nudismo.mx',lastContact:'31/03',priority:'med'},
+  {id:'pe',flag:'🇵🇪',name:'Peruvian Naturist Federation',country:'Peru',region:'Lima',type:'Federation',continent:'Americas',status:'Pending',contact:'fnp@naturismo.pe',lastContact:'22/03',priority:'med'},
+  {id:'us',flag:'🇺🇸',name:'B.E.A.C.H.E.S. Foundation',country:'United States',region:'Florida',type:'Correspondant',continent:'Americas',status:'Active',contact:'—',lastContact:'22/03',priority:'low'},
+  {id:'uy',flag:'🇺🇾',name:'AUNNA Uruguay',country:'Uruguay',region:'Montevideo',type:'Correspondant',continent:'Americas',status:'Pending',contact:'—',lastContact:'28/02',priority:'med'},
+  // ASIA-PACIFIC
+  {id:'au',flag:'🇦🇺',name:'Australian Naturist Federation',country:'Australia',region:'Australian Capital Territory',type:'Federation',continent:'Asia-Pacific',status:'Active',contact:'info@anf.org.au',lastContact:'Today',priority:'low'},
+  {id:'my',flag:'🇲🇾',name:'Nature Wellness Society',country:'Malaysia',region:'Selangor',type:'Federation',continent:'Asia-Pacific',status:'No response',contact:'nws@naturist.my',lastContact:'10/03',priority:'high'},
+  {id:'nz',flag:'🇳🇿',name:'New Zealand Naturist Federation',country:'New Zealand',region:'Waikato',type:'Federation',continent:'Asia-Pacific',status:'Active',contact:'nznf@naturist.org.nz',lastContact:'05/04',priority:'low'},
+  {id:'tw',flag:'🇹🇼',name:'Taiwan Naturist (Correspondent)',country:'Taiwan',region:'Yunlin County',type:'Correspondant',continent:'Asia-Pacific',status:'Pending',contact:'—',lastContact:'12/03',priority:'med'},
+  {id:'th',flag:'🇹🇭',name:'NAT – Naturist Association Thailand',country:'Thailand',region:'Bangkok',type:'Federation',continent:'Asia-Pacific',status:'Active',contact:'nat@naturist.th',lastContact:'26/03',priority:'med'},
+  // AFRICA
+  {id:'cm',flag:'🇨🇲',name:'Club Naturiste du Cameroun',country:'Cameroon',region:'Centre',type:'Correspondant',continent:'Africa',status:'No response',contact:'—',lastContact:'15/01',priority:'high'},
+  {id:'cg',flag:'🇨🇩',name:'Association des Naturistes Congolais',country:'DR Congo',region:'Kinshasa',type:'Federation',continent:'Africa',status:'No response',contact:'—',lastContact:'10/02',priority:'high'},
+  {id:'ng',flag:'🇳🇬',name:'Nigeria Naturist (Correspondent)',country:'Nigeria',region:'Lagos',type:'Correspondant',continent:'Africa',status:'No response',contact:'—',lastContact:'05/02',priority:'high'},
+  {id:'sn',flag:'🇸🇳',name:'Les Naturistes du Sénégal',country:'Senegal',region:'Dakar',type:'Federation',continent:'Africa',status:'Active',contact:'—',lastContact:'20/03',priority:'med'},
+  {id:'za',flag:'🇿🇦',name:'National Naturist Association (SANNA)',country:'South Africa',region:'Gauteng',type:'Federation',continent:'Africa',status:'Active',contact:'sanna@naturist.co.za',lastContact:'27/03',priority:'med'},
+  // MIDDLE EAST
+  {id:'il',flag:'🇮🇱',name:'The Israel Naturist Society',country:'Israel',region:'Tel Aviv',type:'Federation',continent:'Middle East',status:'Active',contact:'ins@naturist.org.il',lastContact:'25/03',priority:'med'},
+  {id:'gb2',flag:'🌍',name:'MENA Naturists (Special Interest Group)',country:'United Kingdom',region:'Middle East / North Africa',type:'Federation',continent:'Middle East',status:'Active',contact:'—',lastContact:'18/03',priority:'med'},
+];
+
+// TABLE
+function renderTable(data) {
+  const tbody = document.getElementById('fedTable');
+  const continentOrder = ['Europe','Americas','Asia-Pacific','Africa','Middle East'];
+  const grouped = {};
+  continentOrder.forEach(c => grouped[c] = []);
+  data.forEach(f => { if (grouped[f.continent]) grouped[f.continent].push(f); });
+  let html = '';
+  continentOrder.forEach(cont => {
+    if (!grouped[cont] || grouped[cont].length === 0) return;
+    html += `<tr class="continent-row"><td colspan="7">▸ ${cont} &nbsp; (${grouped[cont].length})</td></tr>`;
+    grouped[cont].forEach(f => {
+      const sc = f.status === 'Active' ? 'active' : f.status === 'Pending' ? 'pending' : 'noresponse';
+      const pc = f.priority === 'high' ? 'p-high' : f.priority === 'med' ? 'p-med' : 'p-low';
+      const tc = f.type === 'Federation' ? 'member' : 'correspondent';
+      const tl = f.type === 'Federation' ? 'Full Member' : 'Correspondent';
+      html += `<tr onclick="openDetail('${f.id}')">
+        <td><div class="fed-name">${f.flag} ${f.name}</div></td>
+        <td><div style="font-size:13px">${f.country}</div><div class="fed-region">${f.region}</div></td>
+        <td><span class="tag tag-${tc}">${tl}</span></td>
+        <td><span class="tag tag-${sc}">${f.status}</span></td>
+        <td style="color:var(--grey);font-size:12px">${f.lastContact}</td>
+        <td><span class="prio-dot ${pc}"></span></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openDetail('${f.id}')">View</button></td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML = html;
+  document.getElementById('headerCount').textContent = data.length + ' organisations';
+}
+
+function filterTable() {
+  const s = document.getElementById('searchInput').value.toLowerCase();
+  const t = document.getElementById('filterType').value;
+  const c = document.getElementById('filterContinent').value;
+  const st = document.getElementById('filterStatus').value;
+  const filtered = federations.filter(f =>
+    (!s || f.name.toLowerCase().includes(s) || f.country.toLowerCase().includes(s) || f.region.toLowerCase().includes(s)) &&
+    (!t || f.type === t) &&
+    (!c || f.continent === c) &&
+    (!st || f.status === st)
+  );
+  renderTable(filtered);
+}
+
+renderTable(federations);
+document.getElementById('totalBadge').textContent = federations.length;
+
+// DETAIL
+function openDetail(id) {
+  const f = federations.find(x => x.id === id);
+  if (!f) return;
+  document.getElementById('detailFlag').textContent = f.flag;
+  document.getElementById('detailTitle').textContent = f.name;
+  document.getElementById('detailMeta').textContent = f.country + ' · ' + f.region;
+  const tc = f.type === 'Federation' ? 'member' : 'correspondent';
+  const tl = f.type === 'Federation' ? 'Full Member' : 'Correspondent';
+  const sc = f.status === 'Active' ? 'active' : f.status === 'Pending' ? 'pending' : 'noresponse';
+  document.getElementById('detailTags').innerHTML = `<span class="tag tag-${tc}">${tl}</span><span class="tag tag-${sc}">${f.status}</span><span class="tag" style="background:var(--bg);color:var(--grey)">${f.continent}</span>`;
+  const hasEmail = f.contact && f.contact !== '—';
+  const msgBlock = f.status === 'No response'
+    ? `<div class="msg-item msg-out">INF Q1 circular sent — awaiting acknowledgement.<div class="msg-time">Sent — no reply received</div></div><div style="padding:8px 0;font-size:12px;color:var(--red)">⚠️ No response in 30+ days. Follow-up recommended.</div>`
+    : f.status === 'Pending'
+    ? `<div class="msg-item msg-out">Following up on our last message regarding the 2026 programme.<div class="msg-time">Sent 3 days ago</div></div><div style="padding:8px 0;font-size:12px;color:var(--amber)">⏳ Awaiting reply.</div>`
+    : `<div class="msg-item msg-out">Could you confirm your events for the INF 2026 activity calendar?<div class="msg-time">Sent ${f.lastContact}</div></div><div class="msg-item msg-in">Thank you. We confirm our participation and will share the full programme shortly.<div class="msg-time">Received</div></div>`;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-section-title">Organisation details</div>
+      <div class="info-row"><span class="info-label">Country</span><span class="info-value">${f.flag} ${f.country}</span></div>
+      <div class="info-row"><span class="info-label">Region</span><span class="info-value">${f.region}</span></div>
+      <div class="info-row"><span class="info-label">Type</span><span class="info-value">${f.type === 'Federation' ? 'Full Member Federation' : 'Correspondent Member'}</span></div>
+      <div class="info-row"><span class="info-label">Continent</span><span class="info-value">${f.continent}</span></div>
+      <div class="info-row"><span class="info-label">Priority</span><span class="info-value">${f.priority === 'high' ? '🔴 High' : f.priority === 'med' ? '🟡 Medium' : '🟢 Low'}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Contact</div>
+      <div class="contact-card">
+        <div class="contact-name">Federation representative</div>
+        <div class="contact-role">Delegate to INF-FNI</div>
+        ${hasEmail ? `<div class="contact-email">✉️ ${f.contact}</div>` : '<div class="contact-role" style="margin-top:6px;color:var(--red)">No contact on file — update needed</div>'}
+      </div>
+      ${!hasEmail ? `<button class="btn btn-secondary btn-sm" onclick="showToast('Contact request sent ✓')" style="margin-top:2px">Request contact details</button>` : ''}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Recent communication</div>
+      <div class="message-list">${msgBlock}</div>
+      <div class="msg-compose">
+        <textarea placeholder="Write a message to ${f.name}..."></textarea>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Message sent to ${f.name.split(' ')[0]} ✓')" style="align-self:flex-end">Send</button>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Activity log</div>
+      <div class="timeline-item"><div class="timeline-icon ti-green">✉️</div><div><div class="timeline-text">Last contact: ${f.lastContact}</div><div class="timeline-date">Status: ${f.status}</div></div></div>
+      <div class="timeline-item"><div class="timeline-icon ti-sky">🌍</div><div><div class="timeline-text">INF member · ${f.type}</div><div class="timeline-date">${f.continent}</div></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Added to broadcast list ✓')">Add to broadcast</button>
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Proposal created ✓')">New proposal</button>
+      <button class="btn btn-sun btn-sm" onclick="showToast('Activity logged ✓')">Log activity</button>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetailCheck(e) { if (e.target === document.getElementById('detailOverlay')) closeDetail(); }
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('open'); }
+
+// BROADCAST
+function renderBroadcast() {
+  const list = document.getElementById('broadcastList');
+  if (!list) return;
+  list.innerHTML = federations.map(f => `
+    <div class="fed-cb-item" onclick="this.classList.toggle('selected');updateBroadcastCount()" data-type="${f.type}">
+      <span class="fed-cb-flag">${f.flag}</span>
+      <span class="fed-cb-name">${f.name.length > 30 ? f.name.substring(0,30)+'…' : f.name}</span>
+      <span class="fed-cb-check">✓</span>
+    </div>`).join('');
+}
+renderBroadcast();
+
+function selectAllBroadcast() { document.querySelectorAll('.fed-cb-item').forEach(el => el.classList.add('selected')); updateBroadcastCount(); }
+function selectByType(type) { document.querySelectorAll('.fed-cb-item').forEach(el => { if (el.dataset.type === type) el.classList.add('selected'); else el.classList.remove('selected'); }); updateBroadcastCount(); }
+function deselectAllBroadcast() { document.querySelectorAll('.fed-cb-item').forEach(el => el.classList.remove('selected')); updateBroadcastCount(); }
+function updateBroadcastCount() { const n = document.querySelectorAll('.fed-cb-item.selected').length; document.getElementById('broadcastSummary').textContent = n > 0 ? n + ' federation' + (n !== 1 ? 's' : '') + ' selected' : ''; }
+function sendBroadcast() { const n = document.querySelectorAll('.fed-cb-item.selected').length; if (n === 0) { showToast('Please select at least one federation'); return; } showToast('Message sent to ' + n + ' federation' + (n !== 1 ? 's' : '') + ' ✓'); }
+
+// NAV
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { federations:'Member Federations', communication:'Communications', activities:'Federation Activities', proposals:'Proposals', broadcast:'Broadcast Message' };
+  const counts = { federations: federations.length + ' organisations', communication:'50 active threads', activities:'6 upcoming', proposals:'7 open', broadcast:'Send to all or selected' };
+  document.getElementById('headerTitle').textContent = titles[name] || name;
+  document.getElementById('headerCount').textContent = counts[name] || '';
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
